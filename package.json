@@ -1,0 +1,30 @@
+{
+  "name": "pixelator2000",
+  "productName": "Pixelator 2000",
+  "version": "1.0.0",
+  "description": "Конвертер изображений в пиксель-арт",
+  "author": "Pixelator 2000",
+  "main": "electron/main.cjs",
+  "private": true,
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "app": "npm run build && electron .",
+    "dist": "npm run build && electron-builder --win nsis portable"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.11"
+  },
+  "build": {
+    "appId": "com.pixelator2000.app",
+    "productName": "Pixelator 2000",
+    "directories": { "output": "release" },
+    "files": ["dist/**/*", "electron/**/*", "package.json"],
+    "win": { "icon": "build/icon.png", "target": ["nsis", "portable"] },
+    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true },
+    "portable": { "artifactName": "Pixelator2000-${version}-portable.exe" }
+  }
+}

@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; script-src 'self'" />
+    <title>Pixelator 2000</title>
+    <link rel="icon" href="./icon.png" />
+    <script src="./theme-init.js"></script>
+  </head>
+  <body>
+    <div class="app" id="app" data-mode="source" data-has-image="false">
+      <!-- ───────────── Шапка ───────────── -->
+      <header class="topbar">
+        <div class="brand">
+          <svg class="brand-logo" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true">
+            <rect x="0" y="0" width="4" height="4" fill="var(--accent)" />
+            <rect x="4" y="4" width="4" height="4" fill="var(--accent)" />
+            <rect x="4" y="0" width="4" height="4" fill="var(--accent-2)" />
+            <rect x="0" y="4" width="4" height="4" fill="var(--text-faint)" />
+            <rect x="2" y="2" width="4" height="4" fill="var(--text)" />
+          </svg>
+          <span class="brand-name">Pixelator<b>2000</b></span>
+        </div>
+
+        <nav class="modes" role="tablist" aria-label="Режим">
+          <button class="mode-tab" role="tab" data-mode="source" title="Обрезка и трансформация (1)">
+            <span class="mode-num">1</span>Исходник
+          </button>
+          <button class="mode-tab" role="tab" data-mode="pixel" title="Настройки и сравнение (2)">
+            <span class="mode-num">2</span>Пиксель-арт
+          </button>
+          <button class="mode-tab" role="tab" data-mode="edit" title="Ручная доработка (3)">
+            <span class="mode-num">3</span>Редактор
+          </button>
+        </nav>
+
+        <div class="topbar-actions">
+          <button class="btn btn-ghost" id="btn-open" title="Открыть изображение (Ctrl+O)">
+            <svg viewBox="0 0 24 24"><path d="M4 19V6a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v2" /><path d="M4 19l3-8h15l-3 8z" /></svg>
+            <span class="hide-sm">Открыть</span>
+          </button>
+          <button class="btn btn-icon btn-ghost" id="btn-theme" title="Сменить тему" aria-label="Сменить тему">
+            <svg class="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
+            <svg class="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" /></svg>
+          </button>
+          <button class="btn btn-primary" id="btn-export" title="Экспорт (Ctrl+S)" disabled>
+            <svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5" /><path d="M5 21h14" /></svg>
+            Экспорт
+          </button>
+        </div>
+      </header>
+
+      <!-- ───────────── Сайдбар ───────────── -->
+      <aside class="sidebar" id="sidebar">
+        <section class="panel" id="panel-file">
+          <div class="file-card">
+            <canvas id="file-thumb" width="48" height="48"></canvas>
+            <div class="file-meta">
+              <div class="file-name" id="file-name">Нет изображения</div>
+              <div class="file-size muted" id="file-size">PNG, JPEG или WEBP</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Режим 1: исходник -->
+        <section class="panel" data-for="source">
+          <h3 class="panel-title">Трансформация</h3>
+          <div class="btn-grid-4">
+            <button class="btn btn-tool" id="btn-rot-ccw" title="Повернуть влево на 90° (Shift+R)">
+              <svg viewBox="0 0 24 24"><path d="M3 4v6h6" /><path d="M3.5 15a9 9 0 1 0 2.1-9.4L3 10" /></svg>
+            </button>
+            <button class="btn btn-tool" id="btn-rot-cw" title="Повернуть вправо на 90° (R)">
+              <svg viewBox="0 0 24 24"><path d="M21 4v6h-6" /><path d="M20.5 15a9 9 0 1 1-2.1-9.4L21 10" /></svg>
+            </button>
+            <button class="btn btn-tool" id="btn-flip-h" title="Отразить по горизонтали (H)">
+              <svg viewBox="0 0 24 24"><path d="M12 3v18" stroke-dasharray="2 2" /><path d="M9 7L4 17h5zM15 7l5 10h-5z" /></svg>
+            </button>
+            <button class="btn btn-tool" id="btn-flip-v" title="Отразить по вертикали (V)">
+              <svg viewBox="0 0 24 24"><path d="M3 12h18" stroke-dasharray="2 2" /><path d="M7 9L17 4v5zM7 15l10 5v-5z" /></svg>
+            </button>
+          </div>
+        </section>
+
+        <section class="panel" data-for="source">
+          <h3 class="panel-title">Обрезка</h3>
+          <div class="crop-idle">
+            <button class="btn btn-block" id="btn-crop">
+              <svg viewBox="0 0 24 24"><path d="M6 2v14a2 2 0 0 0 2 2h14" /><path d="M18 22V8a2 2 0 0 0-2-2H2" /></svg>
+              Обрезать (C)
+            </button>
+          </div>
+          <div class="crop-active">
+            <label class="field-label">Пропорции</label>
+            <div class="chips" id="crop-ratios">
+              <button class="chip active" data-ratio="free">Свободно</button>
+              <button class="chip" data-ratio="1">1:1</button>
+              <button class="chip" data-ratio="1.3333">4:3</button>
+              <button class="chip" data-ratio="0.75">3:4</button>
+              <button class="chip" data-ratio="1.7778">16:9</button>
+              <button class="chip" data-ratio="0.5625">9:16</button>
+            </div>
+            <div class="crop-size muted" id="crop-size">—</div>
+            <div class="row gap">
+              <button class="btn btn-primary grow" id="btn-crop-apply">Применить</button>
+              <button class="btn grow" id="btn-crop-cancel">Отмена</button>
+            </div>
+            <p class="hint">Enter — применить, Esc — отмена</p>
+          </div>
+        </section>
+
+        <section class="panel" data-for="source">
+          <button class="btn btn-block btn-ghost" id="btn-reset-source">
+            <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg>
+            Сбросить изменения исходника
+          </button>
+        </section>
+
+        <!-- Режим 2: пикселизация -->
+        <section class="panel" data-for="pixel">
+          <h3 class="panel-title">Сетка</h3>
+          <div class="field">
+            <div class="field-head">
+              <label for="p-grid">Размер сетки</label>
+              <output id="p-grid-out">64 × 64</output>
+            </div>
+            <input type="range" id="p-grid" min="8" max="320" step="1" value="64" />
+            <div class="field-scale muted"><span>крупно</span><span>детально</span></div>
+          </div>
+          <div class="field">
+            <label class="field-label" for="p-method">Метод уменьшения</label>
+            <select id="p-method">
+              <option value="average">Усреднение (мягко)</option>
+              <option value="median">Медиана (чёткие края)</option>
+              <option value="dominant">Доминирующий цвет (контрастно)</option>
+              <option value="nearest">Ближайший (грубо)</option>
+            </select>
+          </div>
+        </section>
+
+        <section class="panel" data-for="pixel">
+          <h3 class="panel-title">Палитра</h3>
+          <div class="field">
+            <label class="field-label" for="p-palette">Режим палитры</label>
+            <select id="p-palette">
+              <option value="none">Без ограничения</option>
+              <option value="auto" selected>Авто (k-means)</option>
+              <option value="pico8">PICO-8 (16)</option>
+              <option value="sweetie16">Sweetie 16</option>
+              <option value="nes">NES (55)</option>
+              <option value="gameboy">Game Boy (4)</option>
+              <option value="cga">CGA (4)</option>
+              <option value="grayscale">Оттенки серого</option>
+            </select>
+          </div>
+          <div class="field" id="field-colors">
+            <div class="field-head">
+              <label for="p-colors">Количество цветов</label>
+              <output id="p-colors-out">16</output>
+            </div>
+            <input type="range" id="p-colors" min="2" max="64" step="1" value="16" />
+          </div>
+          <div class="field" id="field-dither">
+            <label class="field-label" for="p-dither">Дизеринг</label>
+            <select id="p-dither">
+              <option value="none">Нет</option>
+              <option value="bayer">Упорядоченный (Bayer 4×4)</option>
+              <option value="floyd">Флойд — Стейнберг</option>
+            </select>
+          </div>
+          <div class="field" id="field-dither-amount">
+            <div class="field-head">
+              <label for="p-dither-amount">Сила дизеринга</label>
+              <output id="p-dither-amount-out">50%</output>
+            </div>
+            <input type="range" id="p-dither-amount" min="0" max="100" step="1" value="50" />
+          </div>
+          <div class="palette-preview" id="palette-preview"></div>
+        </section>
+
+        <section class="panel" data-for="pixel">
+          <h3 class="panel-title">
+            Коррекция
+            <button class="link-btn" id="btn-reset-adjust">сброс</button>
+          </h3>
+          <div class="field">
+            <div class="field-head"><label for="p-brightness">Яркость</label><output id="p-brightness-out">0</output></div>
+            <input type="range" id="p-brightness" min="-100" max="100" step="1" value="0" />
+          </div>
+          <div class="field">
+            <div class="field-head"><label for="p-contrast">Контраст</label><output id="p-contrast-out">0</output></div>
+            <input type="range" id="p-contrast" min="-100" max="100" step="1" value="0" />
+          </div>
+          <div class="field">
+            <div class="field-head"><label for="p-saturation">Насыщенность</label><output id="p-saturation-out">0</output></div>
+            <input type="range" id="p-saturation" min="-100" max="100" step="1" value="0" />
+          </div>
+          <div class="field">
+            <div class="field-head"><label for="p-alpha">Порог прозрачности</label><output id="p-alpha-out">50%</output></div>
+            <input type="range" id="p-alpha" min="0" max="100" step="1" value="50" />
+          </div>
+          <label class="check">
+            <input type="checkbox" id="p-outline" />
+            <span>Тёмный контур по краю прозрачности</span>
+          </label>
+        </section>
+
+        <!-- Режим 3: редактор -->
+        <section class="panel" data-for="edit">
+          <h3 class="panel-title">Инструменты</h3>
+          <div class="btn-grid-4" id="tools">
+            <button class="btn btn-tool" data-tool="pencil" title="Карандаш (B)">
+              <svg viewBox="0 0 24 24"><path d="M15 4l5 5L9 20H4v-5z" /><path d="M13 6l5 5" /></svg>
+            </button>
+            <button class="btn btn-tool" data-tool="eraser" title="Ластик (E)">
+              <svg viewBox="0 0 24 24"><path d="M7 21h13" /><path d="M5.5 14.5l9-9a2 2 0 0 1 2.8 0l2.2 2.2a2 2 0 0 1 0 2.8L12 18H8.5z" /><path d="M9.5 10.5l5 5" /></svg>
+            </button>
+            <button class="btn btn-tool" data-tool="picker" title="Пипетка (I, или Alt при рисовании)">
+              <svg viewBox="0 0 24 24"><path d="M14 7l3 3" /><path d="M17.5 3.5a2.1 2.1 0 0 1 3 3L18 9l-3-3z" /><path d="M15 6L5 16l-1 4 4-1 10-10" /></svg>
+            </button>
+            <button class="btn btn-tool" data-tool="fill" title="Заливка (G)">
+              <svg viewBox="0 0 24 24"><path d="M5 12l7-7 7 7-7 7z" /><path d="M5 12h14" /><path d="M20 16s2 2.5 2 3.5a2 2 0 0 1-4 0c0-1 2-3.5 2-3.5z" /></svg>
+            </button>
+          </div>
+          <div class="field" style="margin-top:12px">
+            <div class="field-head"><label for="brush-size">Размер кисти</label><output id="brush-size-out">1 px</output></div>
+            <input type="range" id="brush-size" min="1" max="8" step="1" value="1" />
+          </div>
+          <div class="field">
+            <label class="field-label">Ластик стирает в</label>
+            <div class="seg" id="eraser-mode">
+              <button class="seg-btn active" data-eraser="transparent">Прозрачность</button>
+              <button class="seg-btn" data-eraser="background">Фон</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" data-for="edit">
+          <h3 class="panel-title">Цвет</h3>
+          <div class="color-row">
+            <label class="color-current" title="Выбрать произвольный цвет">
+              <span class="checker"><span id="color-swatch"></span></span>
+              <input type="color" id="color-input" value="#ff5a5f" />
+            </label>
+            <div class="color-meta">
+              <input class="hex-input" id="hex-input" value="#FF5A5F" spellcheck="false" maxlength="7" />
+              <label class="bg-pick" title="Фоновый цвет (для ластика в режиме «Фон»)">
+                Фон <input type="color" id="bg-input" value="#ffffff" />
+              </label>
+            </div>
+          </div>
+          <label class="field-label">Палитра изображения</label>
+          <div class="swatches" id="swatches-image"></div>
+          <label class="field-label">Недавние</label>
+          <div class="swatches" id="swatches-recent"></div>
+          <label class="field-label">Базовая палитра</label>
+          <div class="swatches" id="swatches-base"></div>
+        </section>
+
+        <section class="panel" data-for="edit">
+          <h3 class="panel-title">Вид и история</h3>
+          <label class="check"><input type="checkbox" id="e-grid" checked /><span>Показывать сетку</span></label>
+          <div class="row gap" style="margin-top:10px">
+            <button class="btn grow" id="btn-undo" title="Отменить (Ctrl+Z)">
+              <svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5" /><path d="M4 9h11a5 5 0 0 1 0 10h-3" /></svg>Отменить
+            </button>
+            <button class="btn grow" id="btn-redo" title="Повторить (Ctrl+Y)">
+              <svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5" /><path d="M20 9H9a5 5 0 0 0 0 10h3" /></svg>Повторить
+            </button>
+          </div>
+          <button class="btn btn-block btn-ghost danger" id="btn-clear-edits" style="margin-top:8px">Сбросить ручные правки</button>
+          <p class="hint">Колесо — масштаб, пробел/средняя кнопка — перемещение, 0 — вписать.</p>
+        </section>
+      </aside>
+
+      <!-- ───────────── Рабочая область ───────────── -->
+      <main class="workspace" id="workspace">
+        <div class="dropzone" id="dropzone">
+          <div class="dropzone-inner">
+            <div class="dropzone-art" aria-hidden="true">
+              <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            </div>
+            <h2>Перетащите изображение сюда</h2>
+            <p class="muted">PNG, JPEG или WEBP · или вставьте из буфера (Ctrl+V)</p>
+            <button class="btn btn-primary" id="btn-open-2">Выбрать файл</button>
+          </div>
+        </div>
+
+        <div class="drop-overlay" id="drop-overlay"><div>Отпустите, чтобы загрузить</div></div>
+
+        <!-- Вид 1: исходник + обрезка -->
+        <div class="view" id="view-source">
+          <div class="stage" id="source-stage">
+            <canvas id="source-canvas"></canvas>
+            <div class="crop-box" id="crop-box">
+              <div class="crop-grid"></div>
+              <span class="h nw" data-h="nw"></span><span class="h n" data-h="n"></span><span class="h ne" data-h="ne"></span>
+              <span class="h e" data-h="e"></span><span class="h se" data-h="se"></span><span class="h s" data-h="s"></span>
+              <span class="h sw" data-h="sw"></span><span class="h w" data-h="w"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Вид 2: сравнение до/после -->
+        <div class="view" id="view-pixel">
+          <div class="view-toolbar">
+            <div class="seg" id="compare-mode">
+              <button class="seg-btn" data-cmp="before">До</button>
+              <button class="seg-btn active" data-cmp="split">Сравнение</button>
+              <button class="seg-btn" data-cmp="after">После</button>
+            </div>
+            <span class="muted small" id="pixel-info"></span>
+          </div>
+          <div class="compare-area" id="compare-area">
+          <div class="compare" id="compare" data-cmp="split">
+            <canvas id="cmp-before"></canvas>
+            <div class="cmp-after-wrap" id="cmp-after-wrap"><canvas id="cmp-after"></canvas></div>
+            <div class="cmp-handle" id="cmp-handle" role="slider" tabindex="0" aria-label="Положение разделителя" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+              <div class="cmp-line"></div>
+              <div class="cmp-knob">
+                <svg viewBox="0 0 24 24"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6" /></svg>
+              </div>
+            </div>
+            <span class="cmp-label left">До</span>
+            <span class="cmp-label right">После</span>
+          </div>
+          </div>
+        </div>
+
+        <!-- Вид 3: редактор -->
+        <div class="view" id="view-edit">
+          <div class="editor" id="editor">
+            <canvas id="editor-canvas"></canvas>
+          </div>
+          <div class="statusbar">
+            <span id="st-pos">—</span>
+            <span id="st-size">—</span>
+            <span class="grow"></span>
+            <button class="btn btn-icon btn-ghost sm" id="btn-zoom-out" title="Отдалить (−)">−</button>
+            <button class="btn btn-ghost sm" id="btn-zoom-fit" title="Вписать (0)"><span id="st-zoom">100%</span></button>
+            <button class="btn btn-icon btn-ghost sm" id="btn-zoom-in" title="Приблизить (+)">+</button>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- ───────────── Экспорт ───────────── -->
+    <div class="modal-backdrop" id="export-modal" hidden>
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="export-title">
+        <header class="modal-head">
+          <h2 id="export-title">Экспорт изображения</h2>
+          <button class="btn btn-icon btn-ghost" id="export-close" aria-label="Закрыть">
+            <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
+        </header>
+        <div class="modal-body">
+          <div class="export-preview checker">
+            <canvas id="export-preview"></canvas>
+          </div>
+          <div class="export-form">
+            <label class="field-label">Формат</label>
+            <div class="format-cards" id="export-format">
+              <button class="format-card active" data-fmt="png"><b>PNG</b><span>без потерь, прозрачность</span></button>
+              <button class="format-card" data-fmt="jpeg"><b>JPEG</b><span>маленький размер, без прозрачности</span></button>
+              <button class="format-card" data-fmt="webp"><b>WEBP</b><span>современный, прозрачность</span></button>
+            </div>
+
+            <label class="field-label">Масштаб</label>
+            <div class="chips" id="export-scale">
+              <button class="chip" data-scale="1">1×</button>
+              <button class="chip" data-scale="2">2×</button>
+              <button class="chip" data-scale="4">4×</button>
+              <button class="chip active" data-scale="8">8×</button>
+              <button class="chip" data-scale="16">16×</button>
+              <button class="chip" data-scale="32">32×</button>
+            </div>
+
+            <div class="field" id="export-quality-field">
+              <div class="field-head"><label for="export-quality">Качество</label><output id="export-quality-out">92%</output></div>
+              <input type="range" id="export-quality" min="50" max="100" value="92" />
+            </div>
+            <div class="field" id="export-bg-field">
+              <label class="field-label">Фон вместо прозрачности</label>
+              <input type="color" id="export-bg" value="#ffffff" />
+            </div>
+
+            <label class="field-label" for="export-name">Имя файла</label>
+            <div class="name-row">
+              <input type="text" id="export-name" value="pixel-art" spellcheck="false" />
+              <span class="ext" id="export-ext">.png</span>
+            </div>
+
+            <div class="export-summary" id="export-summary">—</div>
+          </div>
+        </div>
+        <footer class="modal-foot">
+          <button class="btn" id="export-cancel">Отмена</button>
+          <button class="btn btn-primary" id="export-download">
+            <svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5" /><path d="M5 21h14" /></svg>
+            Скачать
+          </button>
+        </footer>
+      </div>
+    </div>
+
+    <div class="toasts" id="toasts"></div>
+    <input type="file" id="file-input" accept="image/png,image/jpeg,image/webp" hidden />
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
