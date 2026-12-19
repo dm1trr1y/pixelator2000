@@ -2,7 +2,7 @@
   "name": "pixelator2000",
   "productName": "Pixelator 2000",
   "version": "1.0.0",
-  "description": "Конвертер изображений в пиксель-арт",
+  "description": "Convert images to pixel art with an Electron desktop app",
   "author": "Pixelator 2000",
   "main": "electron/main.cjs",
   "private": true,

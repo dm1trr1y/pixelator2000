@@ -1,47 +1,47 @@
 # Pixelator 2000
 
-Десктопное приложение для Windows, которое превращает изображения в пиксель-арт.
-Стек: **Electron + Vite + TypeScript**, вся обработка — на HTML5 Canvas, без фреймворков.
+A Windows desktop app that turns images into pixel art.
+Built with **Electron + Vite + TypeScript**, with all processing performed on HTML5 Canvas and no UI frameworks.
 
-## Запуск
+## Getting Started
 
 ```bash
 npm install
-npm run dev      # в браузере: http://localhost:5173
-npm run app      # сборка и запуск в окне Electron
-npm run dist     # установщик и portable .exe в папке release/
+npm run dev      # browser: http://localhost:5173
+npm run app      # build and launch in an Electron window
+npm run dist     # installer and portable .exe in release/
 ```
 
-## Возможности
+## Features
 
-1. **Исходник** — поворот на 90°, отражение, обрезка с пропорциями (Shift — сохранить текущие).
-2. **Пиксель-арт** — размер сетки, метод уменьшения (усреднение в линейном свете / медиана /
-   доминирующий цвет / ближайший), палитра (k-means в OKLab или PICO-8, Sweetie 16, NES,
-   Game Boy, CGA, оттенки серого), дизеринг (Bayer, Флойд — Стейнберг), коррекция, контур.
-   Сравнение «до/после» с ползунком.
-3. **Редактор** — карандаш, ластик, пипетка, заливка, размер кисти, палитры, отмена/повтор,
-   масштаб и перемещение. Правки хранятся отдельным слоем и переживают смену палитры.
-4. **Экспорт** — PNG / JPEG / WEBP, масштаб 1×–32× без сглаживания.
+1. **Source** — 90-degree rotation, flipping, and cropping with aspect ratios (hold Shift to keep the current aspect ratio).
+2. **Pixel art** — grid size, downscaling method (linear-light averaging, median, dominant color,
+   or nearest-neighbor), palettes (K-means in OKLab or PICO-8, Sweetie 16, NES, Game Boy, CGA,
+   and grayscale), dithering (Bayer or Floyd-Steinberg), adjustments, outlines, and a before/after
+   comparison slider.
+3. **Editor** — pencil, eraser, eyedropper, fill, brush size, palettes, undo/redo, zoom, and pan.
+   Edits remain on a separate layer and survive palette changes.
+4. **Export** — PNG, JPEG, or WebP at 1x–32x scale without smoothing.
 
-## Горячие клавиши
+## Keyboard Shortcuts
 
-| Клавиша | Действие |
+| Key | Action |
 |---|---|
-| `1` `2` `3` | режимы |
-| `Ctrl+O` / `Ctrl+V` / `Ctrl+S` | открыть / вставить / экспорт |
-| `R`, `Shift+R`, `H`, `V`, `C` | поворот, отражение, обрезка |
-| `B` `E` `I` `G` | карандаш, ластик, пипетка, заливка |
-| `[` `]` | размер кисти |
-| `Ctrl+Z` / `Ctrl+Y` | отмена / повтор |
-| колесо, `Space`+drag, `0` | масштаб, перемещение, вписать |
+| `1` `2` `3` | modes |
+| `Ctrl+O` / `Ctrl+V` / `Ctrl+S` | open / paste / export |
+| `R`, `Shift+R`, `H`, `V`, `C` | rotate, flip, crop |
+| `B` `E` `I` `G` | pencil, eraser, eyedropper, fill |
+| `[` `]` | brush size |
+| `Ctrl+Z` / `Ctrl+Y` | undo / redo |
+| mouse wheel, `Space`+drag, `0` | zoom, pan, fit |
 
-ПКМ карандашом — стирание, `Alt`+клик — пипетка.
+Right-click with the pencil to erase; `Alt`+click to pick a color.
 
-## Структура
+## Structure
 
-- `electron/` — главный процесс и preload (нативный диалог сохранения)
-- `src/pixelate.ts` — алгоритм пикселизации и квантования
-- `src/source.ts` — обрезка и трансформации
-- `src/compare.ts` — слайдер «до/после»
-- `src/editor.ts` — редактор пикселей
-- `src/export.ts` — экспорт
+- `electron/` — main process and preload (native save dialog)
+- `src/pixelate.ts` — pixelation and quantization algorithms
+- `src/source.ts` — cropping and transformations
+- `src/compare.ts` — before/after comparison slider
+- `src/editor.ts` — pixel editor
+- `src/export.ts` — export
